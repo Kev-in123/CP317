@@ -1,15 +1,28 @@
-"use client";
-
 import Link from "next/link";
-import { StaffPage } from "@/Components/ui";
 
-export default function Reports() {
+export default function ReportsPage() {
   return (
-    <StaffPage center title="REPORTS" backHref="/login/staff">
-      <nav className="menu">
-        <Link href="/login/staff/reports/daily-summary" className="btn btn-primary btn-block">Daily Summary</Link>
-        <Link href="/login/staff/reports/utilization-report" className="btn btn-primary btn-block">Utilization Report</Link>
-      </nav>
-    </StaffPage>
+    <main className="staff-dashboard">
+      <div className="dashboard-window">
+
+        <h1>REPORTS</h1>
+
+        <p className="dashboard-subtitle">
+          Reports and Analytics
+        </p>
+
+        <p>Coming Soon...</p>
+
+        <div className="dashboard-buttons">
+          <Link
+            href="/login/staff"
+            className="dashboard-button"
+          >
+            Back to Dashboard
+          </Link>
+        </div>
+
+      </div>
+    </main>
   );
 }
