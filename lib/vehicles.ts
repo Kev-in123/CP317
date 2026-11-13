@@ -39,7 +39,7 @@ export function addVehicle(vehicles: Vehicle[], data: VehicleInput) {
     vehicles.push(vehicle);
 
     return {ok: true as const, vehicle};
-};
+}
 
 export function updateVehicle(vehicles: Vehicle[], id: number, data: VehicleInput) {
     // find the vehicle that needs to be updated
@@ -57,7 +57,7 @@ export function updateVehicle(vehicles: Vehicle[], id: number, data: VehicleInpu
     vehicle.rate = Number(data.rate);
     
     return {ok: true as const, vehicle}
-};
+}
 
 export function setVehicleActive(vehicles: Vehicle[], id: number, active: boolean) {
     const vehicle = vehicles.find(v => v.id === id);
@@ -69,4 +69,4 @@ export function setVehicleActive(vehicles: Vehicle[], id: number, active: boolea
     vehicle.active = active;
 
     return {ok: true as const, vehicle};
-};
+}
