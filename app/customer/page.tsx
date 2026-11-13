@@ -1,5 +1,5 @@
 'use client';
-
+// Customer dashboard (/customer) - the first page after a customer logs in.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
