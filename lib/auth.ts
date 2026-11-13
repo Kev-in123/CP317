@@ -8,4 +8,4 @@ export function checkLogin(users: User[], email: string, password: string) {
     };
 
     return {ok: true as const, role: user.role};
-};
+}
