@@ -1,19 +1,29 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { StaffPage } from "@/Components/ui";
+import { clearSession } from "@/lib/session";
 
-export default function StaffDashboard(){
-    return(
-        <main className="staff-dashboard">
-            <div className="dashboard-container">
-                <h1>STAFF DASHBOARD</h1>
-                <p className="dashboard-subtitle"> Welcome to the Staff Portal</p>
+export default function StaffDashboard() {
+  const router = useRouter();
 
-                <div className="button-container">
-                    <Link href="/login/staff/manage-cars" className="dashboard-button">Manage Vehicles</Link>
-                    <Link href="/login/staff/manage-reservations" className="dashboard-button">Manage Reservations</Link>
-                    <Link href="/login/staff/reports" className="dashboard-button">Reports</Link>
-                    <Link href="/login/" className="dashboard-button">Logout</Link>
-                </div>
-            </div>
-        </main>
-    )
+  return (
+    <StaffPage center welcome title="STAFF DASHBOARD">
+      <nav className="menu">
+        <Link href="/login/staff/manage-cars" className="btn btn-primary btn-block">Manage Vehicles</Link>
+        <Link href="/login/staff/manage-reservations" className="btn btn-primary btn-block">Review Reservations</Link>
+        <Link href="/login/staff/reports" className="btn btn-primary btn-block">Reports</Link>
+        <button
+          className="btn btn-block"
+          onClick={() => {
+            clearSession();
+            router.push("/login");
+          }}
+        >
+          Logout
+        </button>
+      </nav>
+    </StaffPage>
+  );
 }
