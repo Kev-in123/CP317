@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <!-- Placeholder picture until real car photos are added to public/cars/ -->
+  <rect width="320" height="200" fill="#e8edf3"/>
+  <path d="M60 128 L78 92 Q84 80 98 80 L210 80 Q224 80 234 92 L262 124 Q272 126 272 136 L272 146 Q272 152 266 152 L54 152 Q48 152 48 146 L48 138 Q48 128 60 128 Z" fill="#9fb0c4"/>
+  <path d="M96 92 L120 92 L120 122 L82 122 Z M130 92 L200 92 Q210 92 216 100 L232 122 L130 122 Z" fill="#dfe7f0"/>
+  <circle cx="100" cy="152" r="20" fill="#4a5a6e"/>
+  <circle cx="100" cy="152" r="8" fill="#c9d3de"/>
+  <circle cx="226" cy="152" r="20" fill="#4a5a6e"/>
+  <circle cx="226" cy="152" r="8" fill="#c9d3de"/>
+</svg>
