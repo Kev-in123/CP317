@@ -47,3 +47,16 @@ export async function addVehicle(input: { make: string; model: string; category:
     await writeAll(vehicles);
     return vehicle;
 }
+
+export async function removeVehicle(id: number): Promise<Vehicle> {
+    const users = await readAll();
+    const index = users.findIndex((u) => u.id === id);
+
+    if (index === -1) {
+        throw new Error(`Vehicle not found: ${id}`);
+    }
+
+    const [removed] = users.splice(index, 1);
+    await writeAll(users);
+    return removed;
+}
