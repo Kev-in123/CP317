@@ -53,7 +53,7 @@ function allReservations(): CustomerReservation[] {
 // Vehicles
 
 export async function getActiveVehiclesAction(): Promise<Vehicle[]> {
-    return vehicles.filter(v => v.active);   // customers never see inactive cars
+    return vehicles.filter(v => v.availability);   // customers never see inactive cars
 }
 
 // Reservations
@@ -112,7 +112,7 @@ export async function createReservationAction(email: string, vehicleId: number, 
         return { ok: false as const, error: "The end date must be after the start date." };
     }
 
-    const vehicle = vehicles.find(v => v.id === vehicleId && v.active);
+    const vehicle = vehicles.find(v => v.id === vehicleId && v.availability);
     if (!vehicle) {
         return { ok: false as const, error: "This vehicle is not available." };
     }

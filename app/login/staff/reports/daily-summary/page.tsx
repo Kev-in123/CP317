@@ -7,7 +7,7 @@ import { findVehicle, isCancelled } from "@/lib/staff";
 
 type Summary = {
   starting: number;
-  active: number;
+  availability: number;
   cancelled: number;
   revenue: number;
 };
@@ -25,7 +25,7 @@ export default function DailySummary() {
     const revenue = active.reduce((sum, r) => sum + (findVehicle(r.vehicleId)?.rate ?? 0), 0);
     setSummary({
       starting: starting.length,
-      active: active.length,
+      availability: active.length,
       cancelled: cancelled.length,
       revenue,
     });
@@ -44,7 +44,7 @@ export default function DailySummary() {
       {summary && (
         <dl className="stats">
           <div><dt>Reservations</dt><dd>{summary.starting}</dd></div>
-          <div><dt>Active Rentals</dt><dd>{summary.active}</dd></div>
+          <div><dt>Active Rentals</dt><dd>{summary.availability}</dd></div>
           <div><dt>Cancellations</dt><dd>{summary.cancelled}</dd></div>
           <div><dt>Revenue</dt><dd>${summary.revenue.toFixed(2)}</dd></div>
         </dl>

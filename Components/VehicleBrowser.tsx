@@ -25,7 +25,7 @@ export default function VehicleBrowser({ actionLabel, hrefFor, danger, onlyActiv
 
   const q = query.trim().toLowerCase();
   const results = vehicles.filter((v) => {
-    if (onlyActive && !v.active) return false;
+    if (onlyActive && !v.availability) return false;
     if (applied.cats.length && !applied.cats.includes(String(v.category))) return false;
     const name = vehicleName(v).toLowerCase();
     if (applied.make && !name.includes(applied.make.toLowerCase())) return false;
@@ -84,7 +84,7 @@ export default function VehicleBrowser({ actionLabel, hrefFor, danger, onlyActiv
               <div className="card-body">
                 <div className="row-title">
                   <h4>{vehicleName(v)}</h4>
-                  {!v.active && <span className="pill">Inactive</span>}
+                  {!v.availability && <span className="pill">Inactive</span>}
                 </div>
                 <p className="meta">{String(v.category)}</p>
                 <p className="price">${v.rate} / day</p>

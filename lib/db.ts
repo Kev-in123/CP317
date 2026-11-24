@@ -6,29 +6,6 @@ import { vehicles, reservations } from "./store";
 
 const DB_PATH = path.join(process.cwd(), 'data', 'vehicles.json');
 
-
-
-async function readAll(): Promise<Vehicle[]> {
-    try {
-        const raw = await fs.readFile(DB_PATH, 'utf-8');
-        return JSON.parse(raw) as Vehicle[];
-    } catch (err) {
-        if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
-        throw err;
-    }
-}
-
-async function writeAll(vehicles: Vehicle[]): Promise<void> {
-    await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
-    await fs.writeFile(DB_PATH, JSON.stringify(vehicles, null, 2), 'utf-8');
-}
-
-export async function getVehicles(): Promise<Vehicle[]> {
-    return readAll();
-}
-
-
-
 export const CATEGORIES = ["Sedan", "SUV", "Truck"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -41,8 +18,24 @@ export type VehicleFields = {
 };
 
 
+
+
+export async function getVehicles(): Promise<Vehicle[]> {
+    try {
+        const data = await fs.readFile(DB_PATH, 'utf-8');
+        return JSON.parse(data) as Vehicle[];
+    } catch (error) {
+        console.error('Error reading vehicles:', error);
+        return [];
+    }
+}
+
+
+
 export async function addVehicle(f: VehicleFields): Promise<Vehicle> {
+    const vehicles = await getVehicles();
     const id = vehicles.reduce((max, v) => Math.max(max, v.id), 0) + 1;
+
     const v: Vehicle = {
         id,
         make: f.make,
@@ -51,30 +44,23 @@ export async function addVehicle(f: VehicleFields): Promise<Vehicle> {
         rate: f.rate,
         availability: f.availability,
     };
-    const res = await fetch('/api/vehicles', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(v),
-    });
 
-    if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Unknown error' }));
-        throw new Error(err.error ?? `Request failed: ${res.status}`);
-    }
+    vehicles.push(v);
+    await fs.writeFile(DB_PATH, JSON.stringify(vehicles, null, 2), 'utf-8');
 
-    return res.json() as Promise<Vehicle>;
+    return v;
 }
 
+export async function removeVehicle(id: number): Promise<boolean> {
+    const vehicles = await getVehicles();
 
-export async function removeVehicle(id: number): Promise<Vehicle> {
-    const vehicles = await readAll();
-    const index = vehicles.findIndex((u) => u.id === id);
+    const initialLength = vehicles.length;
+    const updatedVehicles = vehicles.filter((v) => v.id !== id);
 
-    if (index === -1) {
-        throw new Error(`Vehicle not found: ${id}`);
+    if (updatedVehicles.length === initialLength) {
+        return false;
     }
 
-    const [removed] = vehicles.splice(index, 1);
-    await writeAll(vehicles);
-    return removed;
+    await fs.writeFile(DB_PATH, JSON.stringify(updatedVehicles, null, 2), 'utf-8');
+    return true;
 }

@@ -34,7 +34,7 @@ export default function SearchVehiclesPage() {
       setCheckedTypes([...checkedTypes, type]);                // add it
     }
   }
- // save the sidebar choices so the results update
+  // save the sidebar choices so the results update
   function applyFilters() {
     setAppliedTypes(checkedTypes);
     setAppliedMakeModel(makeModel);

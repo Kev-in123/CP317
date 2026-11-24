@@ -18,7 +18,7 @@ type FormState = {
   model: string;
   category: Category;
   rate: string;
-  active: boolean;
+  availability: boolean;
 };
 
 /** Shared form for Add Vehicle and Edit Vehicle. */
@@ -28,7 +28,7 @@ export default function VehicleForm({ initial, onSubmit, submitLabel, showActive
     model: initial?.model ?? "",
     category: (initial?.category ?? CATEGORIES[0]) as Category,
     rate: initial ? String(initial.rate) : "",
-    active: initial?.active ?? true,
+    availability: initial?.availability ?? true,
   });
   const [error, setError] = useState("");
 
@@ -49,7 +49,7 @@ export default function VehicleForm({ initial, onSubmit, submitLabel, showActive
       model: form.model.trim(),
       category: form.category,
       rate,
-      active: form.active,
+      availability: form.availability,
     });
   };
 
@@ -95,8 +95,8 @@ export default function VehicleForm({ initial, onSubmit, submitLabel, showActive
           <label className="check">
             <input
               type="checkbox"
-              checked={form.active}
-              onChange={(e) => setForm({ ...form, active: e.target.checked })}
+              checked={form.availability}
+              onChange={(e) => setForm({ ...form, availability: e.target.checked })}
             />
             Active (visible to customers)
           </label>
