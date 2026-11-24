@@ -23,7 +23,7 @@ export default function RemoveVehicle({ params }: { params: Promise<{ id: string
               <dt>Vehicle:</dt><dd>{vehicleName(v)}</dd>
               <dt>Type:</dt><dd>{String(v.category)}</dd>
               <dt>Rate:</dt><dd>${v.rate} / day</dd>
-              <dt>Status:</dt><dd>{v.active ? "Active" : "Inactive"}</dd>
+              <dt>Status:</dt><dd>{v.availability ? "Active" : "Inactive"}</dd>
             </dl>
             {booked > 0 && (
               <p className="warn">
