@@ -10,7 +10,7 @@ export type VehicleFields = {
   model: string;
   category: Category;
   rate: number;
-  active: boolean;
+  availability: boolean;
 };
 
 export const vehicleName = (v: Pick<Vehicle, "make" | "model">): string => `${v.make} ${v.model}`;
@@ -25,7 +25,7 @@ export function addVehicle(f: VehicleFields): void {
     model: f.model,
     category: f.category,
     rate: f.rate,
-    active: f.active,
+    availability: f.availability,
   };
   vehicles.push(v);
 }
@@ -38,7 +38,7 @@ export function updateVehicle(id: number, f: VehicleFields): void {
 /** "Remove" hides the vehicle from customers by marking it inactive. */
 export function removeVehicle(id: number): void {
   const v = findVehicle(id);
-  if (v) v.active = false;
+  if (v) v.availability = false;
 }
 
 export const statusOf = (r: Reservation): string => String(r.status).toLowerCase();

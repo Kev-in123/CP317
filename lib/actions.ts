@@ -1,10 +1,10 @@
 "use server";
 
-import {revalidatePath} from "next/cache";
-import {redirect} from "next/navigation";
-import {vehicles, users} from "./store";
-import {addVehicle, updateVehicle, setVehicleActive} from "./vehicles";
-import {checkLogin} from "./auth";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { vehicles, users } from "./store";
+import { addVehicle, updateVehicle, setVehicleAvailability } from "./vehicles";
+import { checkLogin } from "./auth";
 
 const FLEET = "/login/staff/fleet";
 
@@ -38,7 +38,7 @@ export async function updateVehicleAction(id: number, formData: FormData) {
     redirect(FLEET);
 }
 
-export async function toggleActiveAction(id: number, active: boolean) {
-    setVehicleActive(vehicles, id, active);
+export async function toggleActiveAction(id: number, availability: boolean) {
+    setVehicleAvailability(vehicles, id, availability);
     revalidatePath(FLEET);
 }

@@ -2,14 +2,14 @@
 export const CATEGORIES = ["All", "Sedan", "SUV", "TRUCK"];
 
 // data of a vehicle
-export type Vehicle = {
+export interface Vehicle {
     id: number;
     make: string;
     model: string;
     category: string;
     rate: number;
-    active: boolean;
-};
+    availability: boolean;
+}
 
 // inputs required to create a new vehicle
 export type VehicleInput = {
@@ -22,7 +22,7 @@ export type VehicleInput = {
 export function addVehicle(vehicles: Vehicle[], data: VehicleInput) {
     // checks for any missing data
     if (!data.make || !data.model || !data.category || Number(data.rate)) {
-        return {ok: false as const};
+        return { ok: false as const };
     };
 
     // create an object vehicle
@@ -32,13 +32,13 @@ export function addVehicle(vehicles: Vehicle[], data: VehicleInput) {
         model: data.model.trim(),
         category: data.category,
         rate: Number(data.rate),
-        active: true,
+        availability: true,
     };
 
     // pushes the vehicle onto the current list of vehicles
     vehicles.push(vehicle);
 
-    return {ok: true as const, vehicle};
+    return { ok: true as const, vehicle };
 }
 
 export function updateVehicle(vehicles: Vehicle[], id: number, data: VehicleInput) {
@@ -47,7 +47,7 @@ export function updateVehicle(vehicles: Vehicle[], id: number, data: VehicleInpu
 
     // check for any missing data
     if (!vehicle || !data.make || !data.model || !data.category || Number(data.rate) <= 0) {
-        return {ok: false as const}
+        return { ok: false as const }
     };
 
     // update the data
@@ -55,18 +55,18 @@ export function updateVehicle(vehicles: Vehicle[], id: number, data: VehicleInpu
     vehicle.model = data.make.trim();
     vehicle.category = data.category;
     vehicle.rate = Number(data.rate);
-    
-    return {ok: true as const, vehicle}
+
+    return { ok: true as const, vehicle }
 }
 
-export function setVehicleActive(vehicles: Vehicle[], id: number, active: boolean) {
+export function setVehicleAvailability(vehicles: Vehicle[], id: number, availability: boolean) {
     const vehicle = vehicles.find(v => v.id === id);
 
     if (!vehicle) {
-        return {ok: false as const};
+        return { ok: false as const };
     };
 
-    vehicle.active = active;
+    vehicle.availability = availability;
 
-    return {ok: true as const, vehicle};
+    return { ok: true as const, vehicle };
 }

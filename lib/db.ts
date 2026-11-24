@@ -1,16 +1,12 @@
-import fs from 'fs/promises';
-import path from 'path';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { Vehicle } from "./vehicles";
+import type { Reservation } from "./booking";
+import { vehicles, reservations } from "./store";
 
-const DB_PATH = path.join(process.cwd(), 'data', 'data.json');
+const DB_PATH = path.join(process.cwd(), 'data', 'vehicles.json');
 
-export interface Vehicle {
-    id: number;
-    make: string;
-    model: string;
-    category: string;
-    rate: number;
-    availability: boolean;
-}
+
 
 async function readAll(): Promise<Vehicle[]> {
     try {
@@ -31,32 +27,54 @@ export async function getVehicles(): Promise<Vehicle[]> {
     return readAll();
 }
 
-export async function addVehicle(input: { make: string; model: string; category: string; rate: number; availability: boolean }): Promise<Vehicle> {
-    const vehicles = await readAll();
 
-    const vehicle: Vehicle = {
-        id: vehicles.length > 0 ? Math.max(...vehicles.map((u) => u.id)) + 1 : 1,
-        make: input.make,
-        model: input.model,
-        category: input.category,
-        rate: input.rate,
-        availability: input.availability
+
+export const CATEGORIES = ["Sedan", "SUV", "Truck"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
+export type VehicleFields = {
+    make: string;
+    model: string;
+    category: Category;
+    rate: number;
+    availability: boolean;
+};
+
+
+export async function addVehicle(f: VehicleFields): Promise<Vehicle> {
+    const id = vehicles.reduce((max, v) => Math.max(max, v.id), 0) + 1;
+    const v: Vehicle = {
+        id,
+        make: f.make,
+        model: f.model,
+        category: f.category,
+        rate: f.rate,
+        availability: f.availability,
     };
+    const res = await fetch('/api/vehicles', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(v),
+    });
 
-    vehicles.push(vehicle);
-    await writeAll(vehicles);
-    return vehicle;
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Unknown error' }));
+        throw new Error(err.error ?? `Request failed: ${res.status}`);
+    }
+
+    return res.json() as Promise<Vehicle>;
 }
 
+
 export async function removeVehicle(id: number): Promise<Vehicle> {
-    const users = await readAll();
-    const index = users.findIndex((u) => u.id === id);
+    const vehicles = await readAll();
+    const index = vehicles.findIndex((u) => u.id === id);
 
     if (index === -1) {
         throw new Error(`Vehicle not found: ${id}`);
     }
 
-    const [removed] = users.splice(index, 1);
-    await writeAll(users);
+    const [removed] = vehicles.splice(index, 1);
+    await writeAll(vehicles);
     return removed;
 }
