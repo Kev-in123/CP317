@@ -1,7 +1,7 @@
 // app/customer/data.ts - where the customer pages get their data.
 //
 // Every customer page calls the functions in this file - never the backend directly.
-// page -> data.ts -> actions.ts (server) -> lib/db.ts (shared with staff)
+// page -> data.ts -> actions.ts (server) -> lib/store.ts (shared with staff)
 
 
 import type { Vehicle as FleetVehicle } from '@/lib/vehicles';
@@ -13,8 +13,6 @@ import {
   type CustomerReservation,
   type RentalRow,
 } from './actions';
-import { getSessionAction, logoutAction } from '../auth-actions';
-import { displayName } from '@/lib/staff';
 
 // Types
 
@@ -33,7 +31,7 @@ export interface Vehicle extends FleetVehicle {
   image: string;        // picture in the public/ folder
 }
 
-// A reservation as the customer pages see it.
+// A reservation as the customer pages see it (Kanav's Reservation + id, userEmail, total).
 export type Reservation = CustomerReservation;
 
 // One row on the My Reservations page (a reservation + the car's name and type).
@@ -54,16 +52,19 @@ function withDetails(v: FleetVehicle): Vehicle {
   return { ...v, ...details, image: '/cars/placeholder.svg' };
 }
 
-// The logged-in customer (from the login session, see app/auth-actions.ts).
+// The logged-in customer
+
+let currentCustomer: Customer | null = {
+  name: 'John Customer',
+  email: 'JohnCustomer@gmail.com',
+};
 
 export async function getCurrentCustomer(): Promise<Customer | null> {
-  const user = await getSessionAction();
-  if (!user || user.role !== 'customer') return null;
-  return { name: displayName(user.email), email: user.email };
+  return currentCustomer;
 }
 
 export async function logout(): Promise<void> {
-  await logoutAction();
+  currentCustomer = null;
 }
 
 // Vehicles 
@@ -85,7 +86,8 @@ export async function getVehicle(id: number): Promise<Vehicle | null> {
 // current = confirmed bookings whose end date hasn't passed yet (upcoming or in progress)
 // history = bookings whose end date has passed, or that were cancelled
 export async function getMyRentals(): Promise<{ current: Rental[]; history: Rental[] }> {
-  const rentals = await getMyRentalsAction();
+  if (!currentCustomer) return { current: [], history: [] };
+  const rentals = await getMyRentalsAction(currentCustomer.email);
   const today = todayString();
 
   const current = rentals.filter(r => r.status === 'Confirmed' && r.end > today);
@@ -111,20 +113,22 @@ export function canCancel(r: Rental): boolean {
 }
 
 export async function cancelReservation(reservationId: number) {
-  return cancelReservationAction(reservationId);
+  const email = currentCustomer ? currentCustomer.email : '';
+  return cancelReservationAction(email, reservationId);
 }
 
 // Tries to book a car (RES-1). The checks run on the server.
 // Returns { ok: true, reservation } or { ok: false, error: 'why not' }.
 export async function createReservation(vehicleId: number, start: string, end: string) {
-  return createReservationAction(vehicleId, start, end);
+  const email = currentCustomer ? currentCustomer.email : '';
+  return createReservationAction(email, vehicleId, start, end);
 }
 
 // Date helpers
 
-// Today's date in Toronto as 'YYYY-MM-DD' (the same format as the date boxes, and the same day the server uses).
+// Today's date on this computer as 'YYYY-MM-DD' (the same format as the date boxes).
 export function todayString(): string {
-  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Toronto' });
+  return new Date().toLocaleDateString('en-CA');
 }
 
 // Number of days between two 'YYYY-MM-DD' dates.

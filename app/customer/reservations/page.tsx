@@ -67,7 +67,7 @@ export default function MyReservationsPage() {
 
         <div className="flex flex-col justify-end gap-2 sm:w-48">
           <Link
-            href={'/customer/vehicles/' + r.vehicleId}
+            href={'/customer/reservations/' + r.id}
             className="rounded-lg border border-slate-300 px-4 py-2 text-center text-slate-700 hover:bg-slate-50"
           >
             View Details
