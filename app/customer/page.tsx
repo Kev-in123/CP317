@@ -16,7 +16,7 @@ export default function CustomerDashboard() {
 
   async function handleLogout() {
     await logout();
-    router.push('/');
+    router.push('/login');
   }
 
   return (

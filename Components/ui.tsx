@@ -44,7 +44,7 @@ export function StaffPage({ title, welcome, backHref, wide, center, bare, childr
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
 
-  /* Temporarily taking this out because always redirected to login page when trying to develop staff pages
+/*Temporarily taking this out because always redirected to login page when trying to develop staff pages*/
   useEffect(() => {
     const u = getSessionUser();
     if (!u || u.role !== "staff") router.replace("/login");
@@ -53,15 +53,15 @@ export function StaffPage({ title, welcome, backHref, wide, center, bare, childr
 
   if (!user) return <main className="page" />;
 
-  */
 
 
+  
   /* Delete when finsihed: */
+  /*
   useEffect(() => {
   setUser({ email: "staff@example.com", role: "staff" } as User);
 }, []);
-
-
+  */
   const back = backHref ? (
     <Link href={backHref} className="back">
       ← {BACK_LABELS[backHref] ?? "Back"}
