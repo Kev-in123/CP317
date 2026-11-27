@@ -1,19 +1,35 @@
 "use client";
 
-import { use } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { StaffPage, VehicleImage } from "@/Components/ui";
-import { findVehicle, removeVehicle, reservationsFor, vehicleName } from "@/lib/staff";
+import { currentBookingCountAction, getVehicleAction, removeVehicleAction } from "@/app/action";
+import { vehicleName } from "@/lib/staff";
+import type { Vehicle } from "@/lib/vehicles";
 
-export default function RemoveVehicle({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+// The id comes from the URL, so the page waits for it inside <Suspense> (required by next.config.ts).
+export default function RemoveVehicle() {
+  return (
+    <Suspense fallback={null}>
+      <RemoveVehicleDetails />
+    </Suspense>
+  );
+}
+
+function RemoveVehicleDetails() {
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const v = findVehicle(Number(id));
-  const booked = v ? reservationsFor(v.id).length : 0;
+  const [v, setV] = useState<Vehicle | null | undefined>(undefined);
+  const [booked, setBooked] = useState(0);
+
+  useEffect(() => {
+    getVehicleAction(Number(id)).then(setV).catch(() => setV(null));
+    currentBookingCountAction(Number(id)).then(setBooked).catch(() => setBooked(0));
+  }, [id]);
 
   return (
     <StaffPage title="Remove Vehicle" backHref="/login/staff/manage-cars/remove">
-      {v ? (
+      {v === undefined ? null : v ? (
         <div className="vform">
           <div className="vform-left">
             <VehicleImage size="lg" />
@@ -35,8 +51,8 @@ export default function RemoveVehicle({ params }: { params: Promise<{ id: string
             </p>
             <button
               className="btn btn-danger"
-              onClick={() => {
-                removeVehicle(v.id);
+              onClick={async () => {
+                await removeVehicleAction(v.id);
                 router.push("/login/staff/manage-cars/remove");
               }}
             >

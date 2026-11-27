@@ -1,34 +1,28 @@
 "use client";
+// REP-1: daily summary, calculated on the server from the shared reservation data.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StaffPage } from "@/Components/ui";
-import { reservations } from "@/lib/store";
-import { findVehicle, isCancelled } from "@/lib/staff";
+import { dailySummaryAction, todayAction } from "@/app/action";
 
-type Summary = {
-  starting: number;
-  availability: number;
-  cancelled: number;
-  revenue: number;
-};
-
-const today = (): string => new Date().toISOString().slice(0, 10);
+type Summary = Awaited<ReturnType<typeof dailySummaryAction>>;
 
 export default function DailySummary() {
-  const [date, setDate] = useState(today());
+  const [date, setDate] = useState("");
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [error, setError] = useState("");
 
-  const generate = () => {
-    const starting = reservations.filter((r) => r.start === date && !isCancelled(r));
-    const active = reservations.filter((r) => !isCancelled(r) && r.start <= date && r.end >= date);
-    const cancelled = reservations.filter((r) => r.start === date && isCancelled(r));
-    const revenue = active.reduce((sum, r) => sum + (findVehicle(r.vehicleId)?.rate ?? 0), 0);
-    setSummary({
-      starting: starting.length,
-      availability: active.length,
-      cancelled: cancelled.length,
-      revenue,
-    });
+  useEffect(() => {
+    todayAction().then((d) => setDate((cur) => cur || d));
+  }, []);
+
+  const generate = async () => {
+    if (!date) {
+      setError("Choose a date.");
+      return;
+    }
+    setError("");
+    setSummary(await dailySummaryAction(date));
   };
 
   return (
@@ -40,17 +34,19 @@ export default function DailySummary() {
         </label>
         <button className="btn btn-primary" onClick={generate}>Generate Summary</button>
       </div>
+      {error && <p className="error center">{error}</p>}
 
       {summary && (
         <dl className="stats">
-          <div><dt>Reservations</dt><dd>{summary.starting}</dd></div>
-          <div><dt>Active Rentals</dt><dd>{summary.availability}</dd></div>
-          <div><dt>Cancellations</dt><dd>{summary.cancelled}</dd></div>
+          <div><dt>Reservations</dt><dd>{summary.reservations}</dd></div>
+          <div><dt>Active Rentals</dt><dd>{summary.activeRentals}</dd></div>
+          <div><dt>Cancellations</dt><dd>{summary.cancellations}</dd></div>
           <div><dt>Revenue</dt><dd>${summary.revenue.toFixed(2)}</dd></div>
         </dl>
       )}
       <p className="muted center small">
-        Reservations and cancellations are counted by start date. Revenue is the daily rate of every active rental on that date.
+        Reservations and cancellations are counted by pickup date. Active rentals are cars out on that date;
+        revenue is their daily rate.
       </p>
     </StaffPage>
   );

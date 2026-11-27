@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { vehicles } from "../lib/store";
 import { CATEGORIES, vehicleName } from "../lib/staff";
+import { getAllVehiclesAction } from "@/app/action";
+import type { Vehicle } from "../lib/vehicles";
 import { VehicleImage } from "@/Components/ui";
 
 type Props = {
@@ -22,6 +23,11 @@ export default function VehicleBrowser({ actionLabel, hrefFor, danger, onlyActiv
   const [cats, setCats] = useState<string[]>([]);
   const [make, setMake] = useState("");
   const [applied, setApplied] = useState<Applied>({ cats: [], make: "" });
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+
+  useEffect(() => {
+    getAllVehiclesAction().then(setVehicles).catch(() => setVehicles([]));
+  }, []);
 
   const q = query.trim().toLowerCase();
   const results = vehicles.filter((v) => {

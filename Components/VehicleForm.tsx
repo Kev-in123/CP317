@@ -7,7 +7,7 @@ import { VehicleImage } from "@/Components/ui";
 
 type Props = {
   initial?: Vehicle;
-  onSubmit: (f: VehicleFields) => void;
+  onSubmit: (f: VehicleFields) => void | Promise<void>;
   submitLabel: string;
   /** show the Active checkbox (edit mode) */
   showActive?: boolean;

@@ -1,66 +1,57 @@
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import type { Vehicle } from "./vehicles";
-import type { Reservation } from "./booking";
-import { vehicles, reservations } from "./store";
+// The one place the app's data lives (server only).
+// Customer and staff pages both read and write through here, via server actions,
+// so a booking made by a customer shows up for staff, and a car staff edit or remove changes for customers.
+// Data is saved in data/db.json (ignored by git, so everyone has their own local copy).
+import fs from "node:fs/promises";
+import path from "node:path";
+import type { Data } from "./rental";
+import type { User } from "./auth";
+import { seedVehicles, seedReservations, seedUsers } from "./store";
 
-const DB_PATH = path.join(process.cwd(), 'data', 'vehicles.json');
+export type DbData = Data & { users: User[] };
 
-export const CATEGORIES = ["Sedan", "SUV", "Truck"] as const;
-export type Category = (typeof CATEGORIES)[number];
+const DB_PATH = path.join(process.cwd(), "data", "db.json");
 
-export type VehicleFields = {
-    make: string;
-    model: string;
-    category: Category;
-    rate: number;
-    availability: boolean;
-};
-
-
-
-
-export async function getVehicles(): Promise<Vehicle[]> {
+export async function loadDb(): Promise<DbData> {
+    let data: DbData;
     try {
-        const data = await fs.readFile(DB_PATH, 'utf-8');
-        return JSON.parse(data) as Vehicle[];
-    } catch (error) {
-        console.error('Error reading vehicles:', error);
-        return [];
+        data = JSON.parse(await fs.readFile(DB_PATH, "utf-8")) as DbData;
+    } catch {
+        // First run: create data/db.json from the starting data in lib/store.ts.
+        data = {
+            vehicles: structuredClone(seedVehicles),
+            reservations: structuredClone(seedReservations),
+            users: structuredClone(seedUsers),
+        };
+        await saveDb(data);
+        return data;
     }
+    if (!data.users) {   // a db.json made before users were added
+        data.users = structuredClone(seedUsers);
+        await saveDb(data);
+    }
+    return data;
 }
 
-
-
-export async function addVehicle(f: VehicleFields): Promise<Vehicle> {
-    const vehicles = await getVehicles();
-    const id = vehicles.reduce((max, v) => Math.max(max, v.id), 0) + 1;
-
-    const v: Vehicle = {
-        id,
-        make: f.make,
-        model: f.model,
-        category: f.category,
-        rate: f.rate,
-        availability: f.availability,
-    };
-
-    vehicles.push(v);
-    await fs.writeFile(DB_PATH, JSON.stringify(vehicles, null, 2), 'utf-8');
-
-    return v;
+export async function saveDb(data: Data): Promise<void> {
+    await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
+    await fs.writeFile(DB_PATH, JSON.stringify(data, null, 2), "utf-8");
 }
 
-export async function removeVehicle(id: number): Promise<boolean> {
-    const vehicles = await getVehicles();
+// Read, change, save in one step. Calls run one at a time so two requests can't overwrite each other.
+let queue: Promise<unknown> = Promise.resolve();
+export function updateDb<T>(change: (data: DbData) => T): Promise<T> {
+    const run = queue.then(async () => {
+        const data = await loadDb();
+        const result = change(data);
+        await saveDb(data);
+        return result;
+    });
+    queue = run.catch(() => undefined);
+    return run;
+}
 
-    const initialLength = vehicles.length;
-    const updatedVehicles = vehicles.filter((v) => v.id !== id);
-
-    if (updatedVehicles.length === initialLength) {
-        return false;
-    }
-
-    await fs.writeFile(DB_PATH, JSON.stringify(updatedVehicles, null, 2), 'utf-8');
-    return true;
+// Today's date in Toronto as 'YYYY-MM-DD' (UTC would be a day ahead in the evening).
+export function todayToronto(): string {
+    return new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
 }

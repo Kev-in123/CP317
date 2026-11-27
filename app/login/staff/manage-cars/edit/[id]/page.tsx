@@ -1,27 +1,44 @@
 "use client";
 
-import { use } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { StaffPage } from "@/Components/ui";
 import VehicleForm from "@/Components/VehicleForm";
-import { findVehicle, updateVehicle } from "@/lib/staff";
+import { getVehicleAction, updateVehicleAction } from "@/app/action";
+import type { Vehicle } from "@/lib/vehicles";
 
-export default function EditVehicle({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+// The id comes from the URL, so the page waits for it inside <Suspense> (required by next.config.ts).
+export default function EditVehicle() {
+  return (
+    <Suspense fallback={null}>
+      <EditVehicleForm />
+    </Suspense>
+  );
+}
+
+function EditVehicleForm() {
+  const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const vehicle = findVehicle(Number(id));
+  const [vehicle, setVehicle] = useState<Vehicle | null | undefined>(undefined);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getVehicleAction(Number(id)).then(setVehicle).catch(() => setVehicle(null));
+  }, [id]);
 
   return (
     <StaffPage title="Edit Vehicle" backHref="/login/staff/manage-cars/edit">
-      {vehicle ? (
+      {error && <p className="error center">{error}</p>}
+      {vehicle === undefined ? null : vehicle ? (
         <VehicleForm
           key={vehicle.id}
           initial={vehicle}
           showActive
           submitLabel="Save Changes"
-          onSubmit={(f) => {
-            updateVehicle(vehicle.id, f);
-            router.push("/login/staff/manage-cars/edit");
+          onSubmit={async (f) => {
+            const result = await updateVehicleAction(vehicle.id, f);
+            if (result.ok) router.push("/login/staff/manage-cars/edit");
+            else setError(result.error);
           }}
         />
       ) : (

@@ -3,26 +3,16 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { User } from "../lib/auth";
 import { displayName } from "../lib/staff";
-
-function getSessionUser(): User | null {
-  const storedUser = window.localStorage.getItem("sessionUser");
-  if (!storedUser) return null;
-
-  try {
-    return JSON.parse(storedUser) as User;
-  } catch {
-    return null;
-  }
-}
+import { getSessionAction } from "@/app/auth-actions";
+import type { SessionUser } from "../lib/session";
 
 const BACK_LABELS: Record<string, string> = {
-  "/staff": "Back to dashboard",
-  "/staff/manage-cars": "Back to manage cars",
-  "/staff/manage-cars/edit": "Back to search",
-  "/staff/manage-cars/remove": "Back to search",
-  "/staff/reports": "Back to reports",
+  "/login/staff": "Back to dashboard",
+  "/login/staff/manage-cars": "Back to manage cars",
+  "/login/staff/manage-cars/edit": "Back to search",
+  "/login/staff/manage-cars/remove": "Back to search",
+  "/login/staff/reports": "Back to reports",
 };
 
 type StaffPageProps = {
@@ -42,26 +32,17 @@ type StaffPageProps = {
 /** Wraps every staff page. Sends anyone who isn't a logged-in staff user to /login. */
 export function StaffPage({ title, welcome, backHref, wide, center, bare, children }: StaffPageProps) {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(null);
 
-/*Temporarily taking this out because always redirected to login page when trying to develop staff pages*/
   useEffect(() => {
-    const u = getSessionUser();
-    if (!u || u.role !== "staff") router.replace("/login");
-    else setUser(u);
+    getSessionAction().then((u) => {
+      if (!u || u.role !== "staff") router.replace("/login");
+      else setUser(u);
+    });
   }, [router]);
 
   if (!user) return <main className="page" />;
 
-
-
-  
-  /* Delete when finsihed: */
-  /*
-  useEffect(() => {
-  setUser({ email: "staff@example.com", role: "staff" } as User);
-}, []);
-  */
   const back = backHref ? (
     <Link href={backHref} className="back">
       ← {BACK_LABELS[backHref] ?? "Back"}

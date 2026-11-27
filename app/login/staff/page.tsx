@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { StaffPage } from "@/Components/ui";
-import { clearSession } from "@/lib/session";
+import { logoutAction } from "@/app/auth-actions";
 
 export default function StaffDashboard() {
   const router = useRouter();
@@ -16,8 +16,8 @@ export default function StaffDashboard() {
         <Link href="/login/staff/reports" className="btn btn-primary btn-block">Reports</Link>
         <button
           className="btn btn-block"
-          onClick={() => {
-            clearSession();
+          onClick={async () => {
+            await logoutAction();
             router.push("/login");
           }}
         >

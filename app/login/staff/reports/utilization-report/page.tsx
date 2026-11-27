@@ -1,9 +1,9 @@
 "use client";
+// REP-2: rentals per vehicle type for a period, calculated on the server from the shared data.
 
 import { useState } from "react";
 import { StaffPage } from "@/Components/ui";
-import { reservations } from "@/lib/store";
-import { CATEGORIES, findVehicle, isCancelled } from "@/lib/staff";
+import { utilizationReportAction } from "@/app/action";
 
 type Row = { type: string; rentals: number };
 
@@ -13,21 +13,13 @@ export default function UtilizationReport() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState("");
 
-  const generate = () => {
+  const generate = async () => {
     if (!start || !end || start > end) {
       setError("Choose a valid start and end date.");
       return;
     }
     setError("");
-    const counts: Record<string, number> = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
-    reservations.forEach((r) => {
-      if (isCancelled(r)) return;
-      if (r.start > end || r.end < start) return;
-      const v = findVehicle(r.vehicleId);
-      const cat = v ? String(v.category) : "";
-      if (cat in counts) counts[cat] += 1;
-    });
-    setRows(CATEGORIES.map((c) => ({ type: c, rentals: counts[c] })));
+    setRows(await utilizationReportAction(start, end));
   };
 
   return (
@@ -41,7 +33,7 @@ export default function UtilizationReport() {
           End Date
           <input className="input" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
         </label>
-        <button className="btn btn-primary" onClick={generate}>Generate Summary</button>
+        <button className="btn btn-primary" onClick={generate}>Generate Report</button>
       </div>
       {error && <p className="error center">{error}</p>}
 
@@ -57,6 +49,7 @@ export default function UtilizationReport() {
           </tbody>
         </table>
       )}
+      <p className="muted center small">Counts confirmed rentals that overlap the chosen dates.</p>
     </StaffPage>
   );
 }
