@@ -50,7 +50,7 @@ export default function VehicleBrowser({ actionLabel, hrefFor, danger, onlyActiv
   };
 
   return (
-    <div className="browser">
+    <div className="vehicle-grid">
       <aside className="filters">
         <h2>Filters</h2>
         <h3>Vehicle Type</h3>
