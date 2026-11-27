@@ -1,7 +1,6 @@
 import Image from "next/image";
 
 import { NextResponse } from 'next/server';
-import pool from '@/lib/db';
 
 export default function Home() {
     return (
@@ -70,26 +69,4 @@ export default function Home() {
         </div>
     );
 }
-
-
-
-
-export async function GET() {
-    try {
-        const [rows] = await pool.query('SELECT * FROM vehicles');
-        /*    CREATE TABLE IF NOT EXISTS vehicles (
-     id INT AUTO_INCREMENT PRIMARY KEY,
-     make VARCHAR(100) NOT NULL,
-     model VARCHAR(100) NOT NULL,
-     category VARCHAR(100) NOT NULL,
-     rate FLOAT,
-     availability BOOL
-     
-    )*/
-        return NextResponse.json(rows);
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
-    }
-}
-
 
