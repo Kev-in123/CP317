@@ -5,6 +5,7 @@
 
 
 import type { Vehicle as FleetVehicle } from '@/lib/vehicles';
+import { getSessionAction, logoutAction } from '../auth-actions';
 import {
   getActiveVehiclesAction,
   getMyRentalsAction,
@@ -53,18 +54,13 @@ function withDetails(v: FleetVehicle): Vehicle {
 }
 
 // The logged-in customer
-
-let currentCustomer: Customer | null = {
-  name: 'John Customer',
-  email: 'JohnCustomer@gmail.com',
-};
-
 export async function getCurrentCustomer(): Promise<Customer | null> {
-  return currentCustomer;
+  const session = await getSessionAction();
+  return session ? {name: session.email.split('@')[0], email: session.email}: null;
 }
 
 export async function logout(): Promise<void> {
-  currentCustomer = null;
+  await logoutAction();
 }
 
 // Vehicles 
@@ -86,8 +82,7 @@ export async function getVehicle(id: number): Promise<Vehicle | null> {
 // current = confirmed bookings whose end date hasn't passed yet (upcoming or in progress)
 // history = bookings whose end date has passed, or that were cancelled
 export async function getMyRentals(): Promise<{ current: Rental[]; history: Rental[] }> {
-  if (!currentCustomer) return { current: [], history: [] };
-  const rentals = await getMyRentalsAction(currentCustomer.email);
+  const rentals = await getMyRentalsAction();
   const today = todayString();
 
   const current = rentals.filter(r => r.status === 'Confirmed' && r.end > today);
@@ -113,22 +108,20 @@ export function canCancel(r: Rental): boolean {
 }
 
 export async function cancelReservation(reservationId: number) {
-  const email = currentCustomer ? currentCustomer.email : '';
-  return cancelReservationAction(email, reservationId);
+  return cancelReservationAction(reservationId);
 }
 
 // Tries to book a car (RES-1). The checks run on the server.
 // Returns { ok: true, reservation } or { ok: false, error: 'why not' }.
 export async function createReservation(vehicleId: number, start: string, end: string) {
-  const email = currentCustomer ? currentCustomer.email : '';
-  return createReservationAction(email, vehicleId, start, end);
+  return createReservationAction(vehicleId, start, end);
 }
 
 // Date helpers
 
 // Today's date on this computer as 'YYYY-MM-DD' (the same format as the date boxes).
 export function todayString(): string {
-  return new Date().toLocaleDateString('en-CA');
+  return new Date().toLocaleDateString('en-CA', {timeZone: 'America/Toronto'});
 }
 
 // Number of days between two 'YYYY-MM-DD' dates.

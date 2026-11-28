@@ -1,2 +1,74 @@
-[
-]
+{
+  "vehicles": [
+    {
+      "id": 1,
+      "make": "Toyota",
+      "model": "Corolla",
+      "category": "Sedan",
+      "rate": 80,
+      "availability": true
+    },
+    {
+      "id": 2,
+      "make": "Ford",
+      "model": "Escape",
+      "category": "SUV",
+      "rate": 90,
+      "availability": true
+    },
+    {
+      "id": 3,
+      "make": "Ram",
+      "model": "1500",
+      "category": "Truck",
+      "rate": 100,
+      "availability": true
+    }
+  ],
+  "reservations": [
+    {
+      "id": 101,
+      "vehicleId": 2,
+      "userEmail": "JohnCustomer@gmail.com",
+      "start": "2026-12-20",
+      "end": "2026-12-27",
+      "total": 630,
+      "status": "Confirmed"
+    },
+    {
+      "id": 102,
+      "vehicleId": 2,
+      "userEmail": "TestCustomer@gmail.com",
+      "start": "2026-12-02",
+      "end": "2026-12-17",
+      "total": 1350,
+      "status": "Cancelled"
+    },
+    {
+      "id": 103,
+      "vehicleId": 3,
+      "userEmail": "TestCustomer@gmail.com",
+      "start": "2026-12-15",
+      "end": "2026-12-31",
+      "total": 1600,
+      "status": "Confirmed"
+    }
+  ],
+  "users": [
+    {
+      "email": "JohnStaff@gmail.com",
+      "role": "staff",
+      "passwordHash": "1d8c4a53d2c0538915a22988236ede8f:1dc39ee2662bc132c7cc987ae0e29e4cfe2b3197dc44dfbc204981866446fe67"
+    },
+    {
+      "email": "JohnCustomer@gmail.com",
+      "role": "customer",
+      "passwordHash": "2a341ee2a88f622124aff5d968684e02:2a3f629faf77b8085d9abede6e6db0383075daea547a67258406e78963d16114"
+    },
+    {
+      "email": "TestCustomer@gmail.com",
+      "role": "customer",
+      "passwordHash": "2a341ee2a88f622124aff5d968684e02:2a3f629faf77b8085d9abede6e6db0383075daea547a67258406e78963d16114"
+    }
+  ]
+}
