@@ -50,7 +50,7 @@ export default function VehicleBrowser({ actionLabel, hrefFor, danger, onlyActiv
   };
 
   return (
-    <div className="vehicle-grid">
+    <div className="browser">
       <aside className="filters">
         <h2>Filters</h2>
         <h3>Vehicle Type</h3>
@@ -83,7 +83,7 @@ export default function VehicleBrowser({ actionLabel, hrefFor, danger, onlyActiv
           onChange={(e) => setQuery(e.target.value)}
         />
         <p className="count">{results.length} results</p>
-        <div className="grid">
+        <div className="vehicle-grid">
           {results.map((v) => (
             <article key={v.id} className="card">
               <VehicleImage />
